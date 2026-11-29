@@ -7,9 +7,11 @@ import { LiquidMenu } from '../components/LiquidMenu';
 import { AboutBlock } from '../components/AboutBlock';
 import { CalorieTable } from '../components/CalorieTable';
 import { chislaAbout } from '../data/textAbout';
+import { findFood, sandwichCode } from '../data/sandwichData';
 import { trackGoal } from '../analytics';
 
 const TableDialog = lazy(() => import('../components/TableDialog').then((m) => ({ default: m.TableDialog })));
+const SandwichDialog = lazy(() => import('../components/SandwichDialog').then((m) => ({ default: m.SandwichDialog })));
 
 const round = (value) => Math.round(value);
 
@@ -430,6 +432,7 @@ export function ChislaPage() {
   const [plate, setPlate] = useState([]);
   const [notice, setNotice] = useState('');
   const [tableOpen, setTableOpen] = useState(false);
+  const [sandwichOpen, setSandwichOpen] = useState(false);
   const plateRef = useRef(null);
   const isDesktop = useSyncExternalStore(subscribeDesktop, getDesktop, () => false);
 
@@ -501,6 +504,20 @@ export function ChislaPage() {
     trackGoal('calc_added', { sauces: sauces.length });
   };
 
+  // Собранный бутерброд кладём на тарелку одной строкой (с картинкой), а не по ингредиентам
+  const addSandwich = (spec) => {
+    const foodId = sandwichCode(spec.breadId, spec.picked, spec.closed);
+    setPlate((prev) => {
+      const found = prev.find((row) => row.foodId === foodId);
+      return found
+        ? prev.map((row) => (row === found ? { ...row, count: row.count + 1 } : row))
+        : [...prev, { foodId, index: 0, variant: null, lf: false, count: 1 }];
+    });
+    setNotice('Бутерброд добавлен на тарелку');
+    trackGoal('sandwich_added', { items: spec.picked.length });
+    setSandwichOpen(false);
+  };
+
   const changeCount = (row, delta) => {
     setPlate((prev) =>
       prev
@@ -510,7 +527,7 @@ export function ChislaPage() {
   };
 
   const rows = plate.map((row) => {
-    const item = resolveFood(foodById[row.foodId], { variant: row.variant, lf: row.lf });
+    const item = resolveFood(findFood(row.foodId), { variant: row.variant, lf: row.lf });
     const portion = item.portions[row.index];
     return { row, item, portion, nutrition: portionNutrition(item, portion.grams, row.count) };
   });
@@ -757,6 +774,22 @@ export function ChislaPage() {
                   </button>
                 )}
 
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSandwichOpen(true);
+                    trackGoal('sandwich_opened');
+                  }}
+                  className="mt-3 flex w-full items-center justify-center gap-2 rounded-full border border-white/70 bg-slate-200/65 px-5 py-3 text-[15px] font-semibold text-slate-700 transition-[transform,background-color] duration-300 hover:bg-white/80 active:scale-[0.98]"
+                >
+                  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M4 9.5C4 6.5 7.6 5 12 5s8 1.5 8 4.5H4Z" />
+                    <path d="M3.5 12.5c1.5 1 3 1 4.5 0s3-1 4 0 3 1 4 0 3-1 4.5 0" />
+                    <path d="M4 15.5h16v1.5c0 1.4-1.1 2-2.5 2h-11C5.1 19 4 18.4 4 17Z" />
+                  </svg>
+                  Собрать бутерброд
+                </button>
+
                 <div className="mt-4">
                   <div className="flex items-center justify-between gap-2 text-sm">
                     <span className="text-slate-500">Ориентир: {DAILY_REFERENCE} ккал в день</span>
@@ -860,6 +893,12 @@ export function ChislaPage() {
       {tableOpen && rows.length > 0 && (
         <Suspense fallback={null}>
           <TableDialog open onClose={() => setTableOpen(false)} entries={rows} totals={totals} path="/chisla-page/" />
+        </Suspense>
+      )}
+
+      {sandwichOpen && (
+        <Suspense fallback={null}>
+          <SandwichDialog open onClose={() => setSandwichOpen(false)} onAdd={addSandwich} />
         </Suspense>
       )}
 

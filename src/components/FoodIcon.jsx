@@ -1,4 +1,5 @@
 import { ParamIcon } from './foodIconTemplates';
+import { SandwichIcon } from './SandwichIcon';
 
 // Иконка продукта: обычный эмодзи или своя SVG-картинка, если в стандарте эмодзи нет
 // (поле emoji вида 'svg:имя').
@@ -27,6 +28,7 @@ const custom = {
 export function FoodIcon({ icon }) {
   const Custom = custom[icon];
   if (Custom) return <Custom />;
+  if (typeof icon === 'string' && icon.startsWith('svg:sw:')) return <SandwichIcon code={icon.slice(4)} />;
   if (typeof icon === 'string' && icon.startsWith('svg:')) return <ParamIcon icon={icon} />;
   return <span aria-hidden="true">{icon}</span>;
 }
