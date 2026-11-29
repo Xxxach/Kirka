@@ -91,6 +91,18 @@ export function FileDropzone({
             {fileName}
           </span>
         </>
+      ) : fileName ? (
+        <>
+          <svg viewBox="0 0 24 24" width="40" height="40" className="text-[#7A2432]" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5Z" />
+            <path d="M14 3v5h5" />
+            <path d="M9 13h6M9 17h4" />
+          </svg>
+          <span className="line-clamp-2 max-w-full text-sm font-medium text-slate-700 break-all">{fileName}</span>
+          <span className={`text-xs ${rejected ? 'text-red-600' : 'text-slate-400'}`}>
+            {dragging ? 'Отпусти, чтобы заменить' : rejected ? 'Этот тип файла здесь не подходит' : 'Нажми или перетащи, чтобы заменить'}
+          </span>
+        </>
       ) : (
         <>
           <span className="text-sm font-medium text-slate-600 break-all">

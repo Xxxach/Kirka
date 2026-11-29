@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { Bread, Filling } from './SandwichArt';
 import { BREADS, breadById, fillingById, stackLayers } from '../data/sandwichData';
 
@@ -10,6 +11,12 @@ const CX = 210;
 const BASE = 290;
 const HALF = 115;
 const AVAILABLE = 232;
+
+// Один слой: перерисовывается только при смене своего содержимого, а не при каждом новом ингредиенте
+const LayerArt = memo(function LayerArt({ type, id, flip, bread }) {
+  const node = type === 'filling' ? <Filling spec={fillingById[id]} /> : <Bread bread={bread} top={type === 'top'} />;
+  return <g className="sw-drop">{flip ? <g transform="scale(-1 1)">{node}</g> : node}</g>;
+});
 
 export function SandwichScene({ breadId, picked, closed, dark }) {
   const palette = dark ? DARK : LIGHT;
@@ -24,15 +31,11 @@ export function SandwichScene({ breadId, picked, closed, dark }) {
       <ellipse cx={CX} cy={BASE - 1} rx={146} ry={24} fill={palette.well} stroke={palette.ring} strokeWidth="1.4" strokeDasharray="5 6" opacity="0.9" />
       <ellipse cx={CX} cy={BASE - 2} rx={HALF + 12} ry={10} fill={palette.shadow} opacity={dark ? 0.45 : 0.12} />
       <g style={{ transform: `scale(${scale})`, transformOrigin: `${CX}px ${BASE - 4}px`, transition: 'transform 0.4s cubic-bezier(0.34, 1.2, 0.64, 1)' }}>
-        {layers.map((layer) => {
-          const node =
-            layer.type === 'filling' ? <Filling spec={fillingById[layer.id]} /> : <Bread bread={bread} top={layer.type === 'top'} />;
-          return (
-            <g key={layer.key} style={{ transform: `translate(${CX + layer.dx}px, ${BASE - 4 - layer.y}px)`, transition: 'transform 0.38s cubic-bezier(0.34, 1.3, 0.64, 1)' }}>
-              <g className="sw-drop">{layer.flip ? <g transform="scale(-1 1)">{node}</g> : node}</g>
-            </g>
-          );
-        })}
+        {layers.map((layer) => (
+          <g key={layer.key} style={{ transform: `translate(${CX + layer.dx}px, ${BASE - 4 - layer.y}px)`, transition: 'transform 0.38s cubic-bezier(0.34, 1.3, 0.64, 1)' }}>
+            <LayerArt type={layer.type} id={layer.id} flip={layer.flip} bread={bread} />
+          </g>
+        ))}
       </g>
     </svg>
   );

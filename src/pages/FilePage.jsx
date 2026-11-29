@@ -86,6 +86,11 @@ export function FilePage() {
       setError('Сначала выбери файл');
       return;
     }
+    // Старый бинарный .doc сервер прочитать не может (только .docx), говорим сразу и понятно
+    if (isDoc && /\.doc$/i.test(file.name)) {
+      setError('Старый формат .doc не читается. Открой файл в Word, сохрани как .docx и загрузи снова.');
+      return;
+    }
     setLoading(true);
     setError('');
     setFillState('loading');
@@ -208,10 +213,21 @@ export function FilePage() {
 
   const handleFileChange = (e) => {
     const selectedFile = e.target.files[0];
+    e.target.value = '';
+    // Закрыл окно выбора, ничего не выбрав: оставляем прежний файл
+    if (!selectedFile) return;
 
     if (previewUrl) URL.revokeObjectURL(previewUrl);
     if (resultUrl) URL.revokeObjectURL(resultUrl);
 
+    // Формат на выходе подбираем по файлу: Word → PDF, PDF → Word (сервер умеет только эти пары)
+    if (isDoc) {
+      const lower = selectedFile.name.toLowerCase();
+      if (lower.endsWith('.pdf')) setDocFormat(docFormatOptions[0]);
+      else if (lower.endsWith('.docx') || lower.endsWith('.doc')) setDocFormat(docFormatOptions[1]);
+    }
+
+    setError('');
     setFile(selectedFile);
     setPreviewUrl(isImage ? URL.createObjectURL(selectedFile) : null);
     setResultUrl(null);

@@ -11,7 +11,8 @@ import { findFood, sandwichCode } from '../data/sandwichData';
 import { trackGoal } from '../analytics';
 
 const TableDialog = lazy(() => import('../components/TableDialog').then((m) => ({ default: m.TableDialog })));
-const SandwichDialog = lazy(() => import('../components/SandwichDialog').then((m) => ({ default: m.SandwichDialog })));
+const loadSandwichDialog = () => import('../components/SandwichDialog');
+const SandwichDialog = lazy(() => loadSandwichDialog().then((m) => ({ default: m.SandwichDialog })));
 
 const round = (value) => Math.round(value);
 
@@ -776,6 +777,9 @@ export function ChislaPage() {
 
                 <button
                   type="button"
+                  onPointerEnter={loadSandwichDialog}
+                  onTouchStart={loadSandwichDialog}
+                  onFocus={loadSandwichDialog}
                   onClick={() => {
                     setSandwichOpen(true);
                     trackGoal('sandwich_opened');

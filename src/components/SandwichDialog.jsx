@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { SandwichScene } from './SandwichScene';
 import { FoodIcon } from './FoodIcon';
@@ -12,7 +12,7 @@ const CHIP_ON = 'border-transparent bg-[#7A2432] text-white';
 const BUTTON =
   'rounded-full border border-white/70 bg-slate-200/65 px-4 h-10 text-sm font-medium text-slate-700 transition-[transform,background-color] duration-300 hover:bg-white/80 active:scale-95';
 
-function Chip({ on, icon, label, onClick }) {
+const Chip = memo(function Chip({ on, icon, label, onClick }) {
   return (
     <button type="button" aria-pressed={on} onClick={onClick} className={`${CHIP} ${on ? CHIP_ON : CHIP_OFF}`}>
       <span className="flex h-5 w-5 items-center justify-center text-base leading-none">
@@ -21,7 +21,66 @@ function Chip({ on, icon, label, onClick }) {
       {label}
     </button>
   );
-}
+});
+
+// Выбранный ингредиент: одна пилюля, справа секция ×2 (n = 1 или 2). memo: при нажатии перерисовывается только своя кнопка.
+const FillingChip = memo(function FillingChip({ entry, n, onToggle, onTwice }) {
+  const icon = foodById[entry.foodId].emoji;
+  if (!n) return <Chip on={false} icon={icon} label={entry.label} onClick={() => onToggle(entry.id)} />;
+  return (
+    <div className="inline-flex h-9 overflow-hidden rounded-full border border-[#7A2432]">
+      <button
+        type="button"
+        aria-pressed
+        onClick={() => onToggle(entry.id)}
+        className="flex h-full items-center gap-1.5 bg-[#7A2432] pl-2 pr-3 text-sm font-medium text-white transition-opacity duration-200 active:opacity-85"
+      >
+        <span className="flex h-5 w-5 items-center justify-center text-base leading-none">
+          <FoodIcon icon={icon} />
+        </span>
+        {entry.label}
+      </button>
+      <button
+        type="button"
+        aria-pressed={n === 2}
+        aria-label={`${entry.label}: двойная порция`}
+        onClick={() => onTwice(entry.id)}
+        className={`sw-grow flex h-full items-center justify-center whitespace-nowrap text-sm font-semibold transition-colors duration-300 ${n === 2 ? 'border-l border-white/30 bg-[#7A2432] text-white' : 'bg-white text-[#7A2432]'}`}
+      >
+        ×2
+      </button>
+    </div>
+  );
+});
+
+const BreadList = memo(function BreadList({ breadId, onPick }) {
+  return (
+    <div className="flex flex-wrap gap-1.5">
+      {BREADS.map((bread) => (
+        <Chip key={bread.id} on={breadId === bread.id} icon={foodById[bread.id].emoji} label={bread.label} onClick={() => onPick(bread.id)} />
+      ))}
+    </div>
+  );
+});
+
+const GROUPS = FILLING_GROUPS.map((group) => ({ group, items: FILLINGS.filter((entry) => entry.group === group) }));
+
+const FillingList = memo(function FillingList({ counts, onToggle, onTwice }) {
+  return (
+    <div className="flex flex-col gap-2.5">
+      {GROUPS.map(({ group, items }) => (
+        <div key={group}>
+          <div className="mb-1 px-1 text-xs text-slate-400">{group}</div>
+          <div className="flex flex-wrap gap-1.5">
+            {items.map((entry) => (
+              <FillingChip key={entry.id} entry={entry} n={counts[entry.id] ?? 0} onToggle={onToggle} onTwice={onTwice} />
+            ))}
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+});
 
 const round = (value) => Math.round(value);
 
@@ -68,11 +127,15 @@ export function SandwichDialog({ open, onClose, onAdd }) {
     };
   }, [open, requestClose]);
 
-  if (!open) return null;
-
-  const toggle = (id) => setPicked((list) => (list.some((entry) => entry.id === id) ? list.filter((entry) => entry.id !== id) : [...list, { id, n: 1 }]));
+  const toggle = useCallback(
+    (id) => setPicked((list) => (list.some((entry) => entry.id === id) ? list.filter((entry) => entry.id !== id) : [...list, { id, n: 1 }])),
+    [],
+  );
   // ×2: тот же ингредиент вторым слоем (повторное нажатие возвращает один)
-  const twice = (id) => setPicked((list) => list.map((entry) => (entry.id === id ? { ...entry, n: entry.n === 1 ? 2 : 1 } : entry)));
+  const twice = useCallback((id) => setPicked((list) => list.map((entry) => (entry.id === id ? { ...entry, n: entry.n === 1 ? 2 : 1 } : entry))), []);
+  const counts = useMemo(() => Object.fromEntries(picked.map((entry) => [entry.id, entry.n])), [picked]);
+
+  if (!open) return null;
 
   return createPortal(
     <div
@@ -113,58 +176,12 @@ export function SandwichDialog({ open, onClose, onAdd }) {
           <div className="flex min-w-0 flex-col gap-3">
             <section>
               <div className="mb-1.5 px-1 text-sm font-medium text-slate-500">Хлеб</div>
-              <div className="flex flex-wrap gap-1.5">
-                {BREADS.map((bread) => (
-                  <Chip key={bread.id} on={breadId === bread.id} icon={foodById[bread.id].emoji} label={bread.label} onClick={() => setBreadId(bread.id)} />
-                ))}
-              </div>
+              <BreadList breadId={breadId} onPick={setBreadId} />
             </section>
 
             <section>
               <div className="mb-1.5 px-1 text-sm font-medium text-slate-500">Начинка: слои ложатся по порядку</div>
-              <div className="flex flex-col gap-2.5">
-                {FILLING_GROUPS.map((group) => (
-                  <div key={group}>
-                    <div className="mb-1 px-1 text-xs text-slate-400">{group}</div>
-                    <div className="flex flex-wrap gap-1.5">
-                      {FILLINGS.filter((entry) => entry.group === group).map((entry) => {
-                        const chosen = picked.find((item) => item.id === entry.id);
-                        const icon = foodById[entry.foodId].emoji;
-                        return (
-                          <div key={entry.id} className="flex">
-                            {chosen ? (
-                              <div className="inline-flex h-9 overflow-hidden rounded-full border border-[#7A2432]">
-                                <button
-                                  type="button"
-                                  aria-pressed
-                                  onClick={() => toggle(entry.id)}
-                                  className="flex h-full items-center gap-1.5 bg-[#7A2432] pl-2 pr-3 text-sm font-medium text-white transition-opacity duration-200 active:opacity-85"
-                                >
-                                  <span className="flex h-5 w-5 items-center justify-center text-base leading-none">
-                                    <FoodIcon icon={icon} />
-                                  </span>
-                                  {entry.label}
-                                </button>
-                                <button
-                                  type="button"
-                                  aria-pressed={chosen.n === 2}
-                                  aria-label={`${entry.label}: двойная порция`}
-                                  onClick={() => twice(entry.id)}
-                                  className={`sw-grow flex h-full items-center justify-center whitespace-nowrap text-sm font-semibold transition-colors duration-300 ${chosen.n === 2 ? 'border-l border-white/30 bg-[#7A2432] text-white' : 'bg-white text-[#7A2432]'}`}
-                                >
-                                  ×2
-                                </button>
-                              </div>
-                            ) : (
-                              <Chip on={false} icon={icon} label={entry.label} onClick={() => toggle(entry.id)} />
-                            )}
-                          </div>
-                        );
-                      })}
-                    </div>
-                  </div>
-                ))}
-              </div>
+              <FillingList counts={counts} onToggle={toggle} onTwice={twice} />
             </section>
 
             <button
