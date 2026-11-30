@@ -9,10 +9,14 @@ import { CalorieTable } from '../components/CalorieTable';
 import { chislaAbout } from '../data/textAbout';
 import { findFood, sandwichCode } from '../data/sandwichData';
 import { trackGoal } from '../analytics';
+import { MOVES, DEFAULT_WEIGHT, clearNorm, formatMinutes, loadNorm, minutesFor, saveNorm, stepsFor } from '../data/dayNorm';
 
 const TableDialog = lazy(() => import('../components/TableDialog').then((m) => ({ default: m.TableDialog })));
 const loadSandwichDialog = () => import('../components/SandwichDialog');
 const SandwichDialog = lazy(() => loadSandwichDialog().then((m) => ({ default: m.SandwichDialog })));
+const loadSwapDialog = () => import('../components/SwapDialog');
+const SwapDialog = lazy(() => loadSwapDialog().then((m) => ({ default: m.SwapDialog })));
+const NormDialog = lazy(() => import('../components/NormDialog').then((m) => ({ default: m.NormDialog })));
 
 const round = (value) => Math.round(value);
 
@@ -215,6 +219,46 @@ function FlameIcon() {
     <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true">
       <path d="M12 2.5c.9 3.1 5.2 5.2 5.2 9.9A5.2 5.2 0 0 1 12 17.7a5.2 5.2 0 0 1-5.2-5.3c0-1.9.9-3.4 2-4.5.2 1.3.9 2.1 1.8 2.4C10.2 8.3 10.7 5.2 12 2.5z" />
     </svg>
+  );
+}
+
+function BoltIcon() {
+  return (
+    <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true">
+      <path d="M13.2 2 5 13.4h5.4L9.6 22 19 9.8h-5.6L13.2 2z" />
+    </svg>
+  );
+}
+
+function SwapIcon() {
+  return (
+    <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M4 7h11l-3-3M16 13H5l3 3" />
+    </svg>
+  );
+}
+
+// «Сколько это в движении»: время, за которое сгорит съеденное (МЕТ × вес × время)
+function MoveCard({ kcal, weight, personal }) {
+  const walk = minutesFor(kcal, MOVES[0].met, weight);
+  return (
+    <InsightCard tint="#34C759" icon={<BoltIcon />} label="Сколько это в движении" title={`≈ ${formatMinutes(walk)} прогулки`}>
+      <p className="mt-0.5 text-sm text-slate-500">
+        Это примерно {stepsFor(walk).toLocaleString('ru-RU')} шагов. Или:
+      </p>
+      <ul className="mt-2.5 grid grid-cols-2 gap-1.5">
+        {MOVES.slice(1).map((move) => (
+          <li key={move.id} className="flex items-center gap-1.5 rounded-full bg-slate-200/50 py-1 pl-2 pr-3 text-sm font-medium text-slate-700">
+            <span className="text-base leading-none" aria-hidden="true">{move.emoji}</span>
+            <span className="min-w-0 flex-1 truncate">{move.label}</span>
+            <span className="tabular-nums text-slate-800">{formatMinutes(minutesFor(kcal, move.met, weight))}</span>
+          </li>
+        ))}
+      </ul>
+      <p className="mt-2 text-xs text-slate-400">
+        {personal ? `Считаю на твой вес, ${weight} кг.` : `Считаю на ${weight} кг. Свой вес можно указать в «Моей норме».`}
+      </p>
+    </InsightCard>
   );
 }
 
@@ -434,6 +478,9 @@ export function ChislaPage() {
   const [notice, setNotice] = useState('');
   const [tableOpen, setTableOpen] = useState(false);
   const [sandwichOpen, setSandwichOpen] = useState(false);
+  const [myNorm, setMyNorm] = useState(loadNorm);
+  const [normOpen, setNormOpen] = useState(false);
+  const [swapRow, setSwapRow] = useState(null);
   const plateRef = useRef(null);
   const isDesktop = useSyncExternalStore(subscribeDesktop, getDesktop, () => false);
 
@@ -519,6 +566,19 @@ export function ChislaPage() {
     setSandwichOpen(false);
   };
 
+  // Замена продукта в строке: берём ближайшую по весу порцию, а одинаковые строки склеиваем
+  const swapFood = (row, newItem, index) => {
+    setPlate((prev) => {
+      const swapped = prev.map((entry) => (entry === row ? { ...entry, foodId: newItem.id, index, variant: null, lf: false } : entry));
+      return swapped.reduce((list, entry) => {
+        const twin = list.find((other) => other.foodId === entry.foodId && other.index === entry.index && other.variant === entry.variant && other.lf === entry.lf);
+        return twin ? list.map((other) => (other === twin ? { ...other, count: other.count + entry.count } : other)) : [...list, entry];
+      }, []);
+    });
+    setNotice(`Заменил на: ${newItem.name}`);
+    trackGoal('swap_done');
+  };
+
   const changeCount = (row, delta) => {
     setPlate((prev) =>
       prev
@@ -551,7 +611,9 @@ export function ChislaPage() {
     { key: 'c', grams: totals.c, pct: share(totals.c * 4) },
   ];
 
-  const dayPct = (totals.kcal / DAILY_REFERENCE) * 100;
+  const dayNorm = myNorm ? myNorm.result.kcal : DAILY_REFERENCE;
+  const dayPct = (totals.kcal / dayNorm) * 100;
+  const kcalLeft = round(dayNorm - totals.kcal);
   const topEntry = rows.length > 1 ? rows.reduce((best, entry) => (entry.nutrition.kcal > best.nutrition.kcal ? entry : best)) : null;
   const topPct = topEntry && totals.kcal > 0 ? round((topEntry.nutrition.kcal / totals.kcal) * 100) : 0;
 
@@ -745,7 +807,24 @@ export function ChislaPage() {
                           ≈ {round(nutrition.kcal)}
                         </div>
                       </div>
-                      <Stepper count={row.count} onMinus={() => changeCount(row, -1)} onPlus={() => changeCount(row, 1)} />
+                      <div className="flex items-center justify-between gap-2">
+                        <Stepper count={row.count} onMinus={() => changeCount(row, -1)} onPlus={() => changeCount(row, 1)} />
+                        {!String(row.foodId).startsWith('sw:') && (
+                          <button
+                            type="button"
+                            onPointerEnter={loadSwapDialog}
+                            onTouchStart={loadSwapDialog}
+                            onClick={() => {
+                              setSwapRow(row);
+                              trackGoal('swap_opened');
+                            }}
+                            className="flex items-center gap-1.5 rounded-full px-3 py-2 text-sm font-medium text-slate-500 transition-colors hover:text-[#7A2432]"
+                          >
+                            <SwapIcon />
+                            Чем заменить
+                          </button>
+                        )}
+                      </div>
                     </li>
                   ))}
                 </ul>
@@ -796,7 +875,7 @@ export function ChislaPage() {
 
                 <div className="mt-4">
                   <div className="flex items-center justify-between gap-2 text-sm">
-                    <span className="text-slate-500">Ориентир: {DAILY_REFERENCE} ккал в день</span>
+                    <span className="text-slate-500">{myNorm ? `Моя норма: ${dayNorm} ккал в день` : `Ориентир: ${DAILY_REFERENCE} ккал в день`}</span>
                     <span className="font-semibold tabular-nums text-slate-800">{round(dayPct)}%</span>
                   </div>
                   <div className="mt-1.5 h-2.5 overflow-hidden rounded-full bg-slate-200/50" aria-hidden="true">
@@ -804,6 +883,21 @@ export function ChislaPage() {
                       className="h-full rounded-full bg-[#7A2432]"
                       style={{ width: `${Math.min(100, dayPct)}%`, transition: 'width 500ms cubic-bezier(0.32, 0.72, 0, 1)' }}
                     />
+                  </div>
+                  <div className="mt-1.5 flex items-center justify-between gap-2 text-xs">
+                    <span className="text-slate-500">
+                      {myNorm ? (kcalLeft >= 0 ? `Осталось ${kcalLeft} ккал` : `Выше нормы на ${-kcalLeft} ккал`) : ''}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setNormOpen(true);
+                        trackGoal('norm_opened');
+                      }}
+                      className="font-medium text-[#7A2432] transition-colors hover:underline"
+                    >
+                      {myNorm ? 'Изменить норму' : 'Рассчитать мою норму'}
+                    </button>
                   </div>
                 </div>
               </div>
@@ -819,6 +913,7 @@ export function ChislaPage() {
                         <dd className="text-base font-bold leading-tight tabular-nums text-slate-800">
                           {round(entry.grams)} г
                           <span className="ml-1.5 text-sm font-medium text-slate-500">{round(entry.pct)}%</span>
+                          {myNorm && <span className="ml-1.5 text-xs font-medium text-slate-400">из {myNorm.result[entry.key]} г</span>}
                         </dd>
                       </div>
                     </div>
@@ -836,6 +931,8 @@ export function ChislaPage() {
                   </div>
                 </InsightCard>
               )}
+
+              {totals.kcal >= 50 && <MoveCard kcal={totals.kcal} weight={myNorm ? Number(myNorm.inputs.weight) : DEFAULT_WEIGHT} personal={Boolean(myNorm)} />}
 
               {advice && (
                 <InsightCard tint={advice.tint} icon={<BalanceIcon />} label={advice.label} title={advice.title}>
@@ -897,6 +994,33 @@ export function ChislaPage() {
       {tableOpen && rows.length > 0 && (
         <Suspense fallback={null}>
           <TableDialog open onClose={() => setTableOpen(false)} entries={rows} totals={totals} path="/chisla-page/" />
+        </Suspense>
+      )}
+
+      {normOpen && (
+        <Suspense fallback={null}>
+          <NormDialog
+            saved={myNorm}
+            onClose={() => setNormOpen(false)}
+            onSave={(inputs) => {
+              setMyNorm(saveNorm(inputs));
+              trackGoal('norm_saved');
+            }}
+            onReset={() => {
+              clearNorm();
+              setMyNorm(null);
+            }}
+          />
+        </Suspense>
+      )}
+
+      {swapRow && rows.some((entry) => entry.row === swapRow) && (
+        <Suspense fallback={null}>
+          <SwapDialog
+            entry={rows.find((entry) => entry.row === swapRow)}
+            onClose={() => setSwapRow(null)}
+            onSwap={(newItem, index) => swapFood(swapRow, newItem, index)}
+          />
         </Suspense>
       )}
 
