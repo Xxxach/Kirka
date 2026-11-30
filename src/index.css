@@ -1164,6 +1164,7 @@ html.dark-theme .doc-link { color: #60a5fa; text-decoration-color: rgba(96, 165,
 html.dark-theme .doc-link:hover { text-decoration-color: #60a5fa; }
 
 html.dark-theme .doc-list li::marker { color: #60a5fa; }
+html.dark-theme .doc-num { background: #2563eb; }
 
 html.dark-theme .doc-summary { border-color: rgba(96, 165, 250, 0.22); background: rgba(59, 130, 246, 0.07); }
 

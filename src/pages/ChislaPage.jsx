@@ -246,12 +246,12 @@ function MoveCard({ kcal, weight, personal }) {
       <p className="mt-0.5 text-sm text-slate-500">
         Это примерно {stepsFor(walk).toLocaleString('ru-RU')} шагов. Или:
       </p>
-      <ul className="mt-2.5 grid grid-cols-2 gap-1.5">
+      <ul className="mt-2.5 flex flex-wrap gap-1.5">
         {MOVES.slice(1).map((move) => (
-          <li key={move.id} className="flex items-center gap-1.5 rounded-full bg-slate-200/50 py-1 pl-2 pr-3 text-sm font-medium text-slate-700">
+          <li key={move.id} className="flex items-center gap-1.5 whitespace-nowrap rounded-full bg-slate-200/50 py-1 pl-2 pr-3 text-sm font-medium text-slate-700">
             <span className="text-base leading-none" aria-hidden="true">{move.emoji}</span>
-            <span className="min-w-0 flex-1 truncate">{move.label}</span>
-            <span className="tabular-nums text-slate-800">{formatMinutes(minutesFor(kcal, move.met, weight))}</span>
+            <span>{move.label}</span>
+            <span className="font-semibold tabular-nums text-slate-800">{formatMinutes(minutesFor(kcal, move.met, weight))}</span>
           </li>
         ))}
       </ul>
