@@ -3,6 +3,7 @@ import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { AdSlot } from './AdSlot';
 import { FeedbackButton } from './FeedbackButton';
 import { DescriptionButton } from './DescriptionButton';
+import { TutorialButton } from './TutorialButton';
 import { ThemeToggle } from './ThemeToggle';
 import { GlassToggle } from './GlassToggle';
 import { isTextPathname } from '../data/textModes';
@@ -412,8 +413,9 @@ export function Header() {
       </div>
 
       <div className="hdr-row2 hidden md:grid grid-cols-[1fr_auto_1fr] items-start gap-3">
-        <div className="flex justify-start">
+        <div className="flex flex-col items-start gap-1.5">
           <DescriptionButton />
+          <TutorialButton />
         </div>
         <TabsCapsule />
         <div className="flex items-start justify-end gap-2">
@@ -444,8 +446,9 @@ export function Header() {
 
       {/* Мобильные разделы — отдельная плавающая «таблетка», как десктопные табы. */}
       <div className="md:hidden relative z-55 grid grid-cols-[1fr_auto_1fr] items-start gap-2 pointer-events-none">
-        <div className="flex justify-start">
+        <div className="flex flex-col items-start gap-1.5">
           <DescriptionButton className="pointer-events-auto" />
+          <TutorialButton className="pointer-events-auto" />
         </div>
         <FeedbackButton className="pointer-events-auto" />
         <div className="flex flex-col items-end gap-2">
