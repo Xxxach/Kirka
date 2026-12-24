@@ -209,6 +209,20 @@ export function ChislaPortion() {
   );
 }
 
+const MACROS = { p: '#FF375F', f: '#FF9F0A', c: '#32ADE6' };
+
+function MacroPills({ items, delay, className }) {
+  return (
+    <div className={`flex flex-wrap gap-1.5 ${className}`}>
+      {items.map(([key, label]) => (
+        <span key={key} className="tut-in rounded-full px-2.5 py-1 text-[11px] font-bold text-white" style={{ ...at(delay), backgroundColor: MACROS[key] }}>
+          {label}
+        </span>
+      ))}
+    </div>
+  );
+}
+
 export function ChislaTotal() {
   return (
     <Scene>
@@ -227,17 +241,52 @@ export function ChislaTotal() {
         <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-slate-200">
           <div className="tut-fill h-full w-[6%] rounded-full bg-[#7A2432]" style={at(0.5)} />
         </div>
-        <div className="mt-2.5 flex flex-wrap gap-1.5">
-          {['Белки 6 г', 'Жиры 6 г', 'Углеводы 9 г'].map((label) => (
-            <span key={label} className="tut-in rounded-full bg-slate-200/70 px-2.5 py-1 text-[11px] font-medium text-slate-600" style={at(1.3)}>
-              {label}
-            </span>
-          ))}
-        </div>
+        <MacroPills items={[['p', 'Белки 6 г'], ['f', 'Жиры 6 г'], ['c', 'Углеводы 9 г']]} delay={1.3} className="mt-2.5" />
       </div>
       <div className="tut-in mt-2 flex gap-2" style={at(2.1)}>
-        <span className="flex-1 rounded-full bg-[#7A2432] py-2 text-center text-xs font-semibold text-white">Посмотреть стол</span>
+        <span className="tut-press flex-1 rounded-full bg-[#7A2432] py-2 text-center text-xs font-semibold text-white" style={at(3.45)}>
+          Посмотреть стол
+        </span>
         <span className="flex-1 rounded-full border border-white/70 bg-slate-200/65 py-2 text-center text-xs font-semibold text-slate-700">Собрать бутерброд</span>
+      </div>
+      <Tap from={['88%', '108%']} to={['26%', '78%']} delay={2.4} />
+    </Scene>
+  );
+}
+
+export function ChislaTable() {
+  const food = [
+    ['🥛', 70, 62, 0.4],
+    ['🍞', 122, 92, 0.9],
+    ['🥗', 80, 124, 1.4],
+  ];
+  return (
+    <Scene>
+      <div className={`tut-in ${CARD} flex h-full gap-3 p-3`} style={at(0)}>
+        <div className="flex min-w-0 flex-1 flex-col">
+          <div className="text-[11px] font-bold tracking-[0.18em] text-[#7A2432]">МОЙ СТОЛ</div>
+          <div className="mt-1 text-2xl font-bold leading-tight text-slate-800">≈ 514 ккал</div>
+          <MacroPills items={[['p', 'Белки 22 г'], ['f', 'Жиры 18 г'], ['c', 'Углеводы 62 г']]} delay={0.6} className="mt-2" />
+          <div className="mt-2 text-[11px] text-slate-500">Молоко, хлеб, салат</div>
+          <div className="tut-pop mt-auto rounded-full bg-[#7A2432] py-2 text-center text-xs font-semibold text-white" style={at(2.1)}>
+            Поделиться столом
+          </div>
+        </div>
+        <div className="flex w-[38%] items-center justify-center rounded-xl" style={{ backgroundColor: '#f3e9d6' }}>
+          <svg viewBox="0 0 200 180" className="h-full w-full">
+            <circle cx="100" cy="90" r="62" fill="#ffffff" stroke="#d9cbb0" strokeWidth="2" />
+            <circle cx="100" cy="90" r="48" fill="none" stroke="#e8dec9" strokeWidth="2" />
+            <path d="M20 45v24q0 8 6 8t6-8V45M26 45v90" fill="none" stroke="#8a8f98" strokeWidth="3" strokeLinecap="round" />
+            <path d="M176 135V45q10 12 8 46h-8" fill="none" stroke="#8a8f98" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+            {food.map(([icon, x, y, delay]) => (
+              <g key={icon} transform={`translate(${x} ${y})`}>
+                <text className="tut-pop" style={{ ...at(delay), transformBox: 'fill-box', transformOrigin: 'center' }} fontSize="34" textAnchor="middle">
+                  {icon}
+                </text>
+              </g>
+            ))}
+          </svg>
+        </div>
       </div>
     </Scene>
   );

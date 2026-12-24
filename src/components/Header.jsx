@@ -394,10 +394,10 @@ export function Header() {
   }, []);
 
   return (
-    <div ref={headerRef} className="page-shell page-shell-tight hdr-intro sticky top-0 z-50 flex flex-col gap-1 py-3">
+    <div ref={headerRef} className="page-shell page-shell-tight hdr-intro pointer-events-none sticky top-0 z-50 flex flex-col gap-1 py-3">
       <RefractDefs />
       {/* Десктопная версия */}
-      <div className="hidden md:flex items-center justify-between gap-15 px-5 py-4 glass-bar glass-refract rounded-3xl">
+      <div className="pointer-events-auto hidden md:flex items-center justify-between gap-15 px-5 py-4 glass-bar glass-refract rounded-3xl">
         <LogoInfo>
           <Logo className="h-9 w-auto" />
           <BetkaMetka />
@@ -413,7 +413,7 @@ export function Header() {
       </div>
 
       <div className="hdr-row2 hidden md:grid grid-cols-[1fr_auto_1fr] items-start gap-3">
-        <div className="flex flex-col items-start gap-1.5">
+        <div className="flex flex-wrap items-start gap-2">
           <DescriptionButton />
           <TutorialButton />
         </div>
@@ -426,7 +426,7 @@ export function Header() {
       </div>
 
       {/* Моб версия */}
-      <div className="md:hidden flex flex-col gap-2 px-3 py-3 glass-bar glass-refract [--glass-a:0.22] rounded-3xl">
+      <div className="md:hidden pointer-events-auto flex flex-col gap-2 px-3 py-3 glass-bar glass-refract [--glass-a:0.22] rounded-3xl">
         <div className="flex items-center justify-between gap-3 px-1">
           <LogoInfo>
             <Logo className="h-8 w-auto" />
@@ -446,13 +446,13 @@ export function Header() {
 
       {/* Мобильные разделы — отдельная плавающая «таблетка», как десктопные табы. */}
       <div className="md:hidden relative z-55 grid grid-cols-[1fr_auto_1fr] items-start gap-2 pointer-events-none">
-        <div className="flex flex-col items-start gap-1.5">
-          <DescriptionButton className="pointer-events-auto" />
-          <TutorialButton className="pointer-events-auto" />
+        <div className="flex flex-col items-start gap-2">
+          <DescriptionButton className="pointer-events-auto w-24 !px-0" />
+          <TutorialButton className="pointer-events-auto w-24 justify-center !px-0" />
         </div>
         <FeedbackButton className="pointer-events-auto" />
         <div className="flex flex-col items-end gap-2">
-          <SectionsPopover tabs={tabs} className="pointer-events-auto" />
+          <SectionsPopover tabs={tabs} className="pointer-events-auto w-24 !px-0" />
           <ThemeToggle className="pointer-events-auto" />
           <GlassToggle className="pointer-events-auto" />
         </div>

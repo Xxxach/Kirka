@@ -1221,6 +1221,8 @@ html.dark-theme.no-glass .tab-capsule, html.dark-theme.no-glass .hdr-glow { back
 html.dark-theme.no-glass .tab-liquid.is-lifted, html.dark-theme.no-glass .mode-drop.is-lifted { background: #2a2a2a; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.6); }
 
 /* ===== Нижняя шапка на десктопе: «Описание», кнопка без размытия, тема и «Обратная связь» строго одной высоты ===== */
+/* Шапка пропускает клики сквозь пустые места: ловят только карточка и сами кнопки */
+.hdr-row2 button, .hdr-row2 a, .hdr-row2 .tab-capsule { pointer-events: auto; }
 .hdr-row2 { --pill-h: 30px; }
 
 .hdr-row2 .hdr-glow:not(.glass-btn) { display: inline-flex; align-items: center; height: var(--pill-h); padding-block: 0; }

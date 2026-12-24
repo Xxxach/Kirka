@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react';
 import { DialogShell } from './DialogShell';
 import { useDialogClose } from './dialogClose';
-import { ChislaPortion, ChislaTiles, ChislaTotal, TextFields, TextGenerate, TextPick } from './TutorialScenes';
+import { ChislaPortion, ChislaTable, ChislaTiles, ChislaTotal, TextFields, TextGenerate, TextPick } from './TutorialScenes';
 import { STEP_MS, TUTORIALS } from '../data/tutorials';
 
 const SCENES = {
   text: [TextPick, TextFields, TextGenerate],
-  chisla: [ChislaTiles, ChislaPortion, ChislaTotal],
+  chisla: [ChislaTiles, ChislaPortion, ChislaTotal, ChislaTable],
 };
 
 const PILL =
@@ -81,7 +81,7 @@ function TutorialBody({ id }) {
   );
 }
 
-// Туториал: три коротких шага с анимацией, которые сами проигрываются. Картинки рисуются в TutorialScenes.jsx.
+// Туториал: несколько коротких шагов с анимацией, которые сами проигрываются. Картинки рисуются в TutorialScenes.jsx.
 export function TutorialDialog({ id, onClose }) {
   return (
     <DialogShell title={TUTORIALS[id].title} onClose={onClose}>
