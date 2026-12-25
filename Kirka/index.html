@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta name="theme-color" content="#eef1f6" />
+    <script>
+      try {
+        if (localStorage.getItem('kirka-glass') === 'off') {
+          document.documentElement.classList.add('no-glass');
+        }
+        if (localStorage.getItem('kirka-theme') === 'dark') {
+          document.documentElement.classList.add('dark-theme');
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#0a0a0a');
+        }
+      } catch (e) {}
+    </script>
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Kirka" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Kirka (Кирка): ИИ без промптов. Текст-моменты, Код-моменты, Фото-моменты, Файл-моменты и Числа-моменты: резюме и письма, перевод кода, сжатие фото, конвертер файлов, калькулятор калорий. Бесплатно, без регистрации." />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
+    <meta name="yandex-verification" content="125c4d479f76c7c0" />
+    <meta name="google-site-verification"
+      content="p99A9IXRBCGN_nr6j_Jjstsg0rDXBQqEjx1j62x7kpg" />
+    <title>Kirka (Кирка) — ИИ без промптов: Текст-моменты, Код-моменты, Фото-моменты, Файл-моменты, Числа-моменты</title>
+
+    <link rel="canonical" href="https://kirka-ai.ru/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Kirka" />
+    <meta property="og:locale" content="ru_RU" />
+    <meta property="og:title"
+      content="Kirka (Кирка) — ИИ без промптов: Текст-моменты, Код-моменты, Фото-моменты, Файл-моменты, Числа-моменты" />
+    <meta
+      property="og:description"
+      content="Kirka (Кирка): ИИ без промптов. Текст-моменты, Код-моменты, Фото-моменты, Файл-моменты и Числа-моменты: резюме и письма, перевод кода, сжатие фото, конвертер файлов, калькулятор калорий. Бесплатно, без регистрации." />
+    <meta property="og:url" content="https://kirka-ai.ru/" />
+    <meta property="og:image" content="https://kirka-ai.ru/og-image.png?v=2" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Kirka — тексты, код, фото и числа с AI" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="https://kirka-ai.ru/og-image.png?v=2" />
+    <script>
+      if (!/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) {
+        (function (m, e, t, r, i, k, a) {
+          m[i] = m[i] || function () { (m[i].a = m[i].a || []).push(arguments); };
+          m[i].l = 1 * new Date();
+          for (var j = 0; j < document.scripts.length; j++) {
+            if (document.scripts[j].src === r) { return; }
+          }
+          k = e.createElement(t), a = e.getElementsByTagName(t)[0], k.async = 1, k.src = r, a.parentNode.insertBefore(k, a);
+        })(window, document, 'script', 'https://mc.yandex.ru/metrika/tag.js?id=113368493', 'ym');
+
+        ym(113368493, 'init', {
+          defer: true,
+          clickmap: true,
+          trackLinks: true,
+          accurateTrackBounce: true,
+          webvisor: false
+        });
+      }
+    </script>
+    <script>
+      if ('serviceWorker' in navigator && !/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) {
+        window.addEventListener('load', function () {
+          navigator.serviceWorker.register('%BASE_URL%sw.js').catch(function () {});
+        });
+      }
+    </script>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "Kirka",
+        "alternateName": ["Кирка", "Кирка АИ", "Kirka AI"],
+        "url": "https://kirka-ai.ru/",
+        "inLanguage": "ru",
+        "applicationCategory": "UtilitiesApplication",
+        "operatingSystem": "Web",
+        "description": "Kirka (Кирка) — бесплатный сервис «моментов»: ИИ без промптов. Текст-моменты пишут резюме, письма, поздравления и объявления; Код-моменты переводят код между языками программирования; Фото-моменты сжимают и улучшают фото; Файл-моменты конвертируют PDF, Word и изображения и пакуют ZIP; Числа-моменты считают калории и БЖУ без взвешивания.",
+        "keywords": "Текст-моменты, Код-моменты, Фото-моменты, Файл-моменты, Числа-моменты, Kirka, Кирка, ИИ без промптов",
+        "featureList": [
+          "Текст-моменты: ИИ пишет резюме, письма, поздравления, объявления и другие тексты без промптов",
+          "Код-моменты: перевод кода между JavaScript, TypeScript, Python, Java и C#",
+          "Фото-моменты: сжатие и улучшение качества фото",
+          "Файл-моменты: конвертация PDF, Word и изображений, ZIP-архив",
+          "Числа-моменты: калькулятор калорий и БЖУ без граммов"
+        ],
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "RUB" }
+      }
+    </script>
+    <style>#root:not(:has(.page-shell)){visibility:hidden}</style>
+    <noscript><style>#root{visibility:visible!important}</style></noscript>
+  </head>
+  <body>
+    <noscript><div><img src="https://mc.yandex.ru/watch/113368493"
+          style="position:absolute; left:-9999px;" alt /></div></noscript>
+    <div id="root">
+      <h1>Kirka (Кирка)</h1>
+      <p>Kirka (Кирка) — бесплатный сервис «моментов»: ИИ без промптов. Текст-моменты
+        пишут резюме, письма, поздравления и объявления; Код-моменты переводят код
+        между языками программирования; Фото-моменты сжимают и улучшают фото;
+        Файл-моменты конвертируют PDF, Word и изображения; Числа-моменты считают
+        калории и БЖУ без взвешивания.</p>
+    </div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>

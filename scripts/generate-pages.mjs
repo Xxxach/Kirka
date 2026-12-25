@@ -14,6 +14,11 @@ const SITE = (process.env.SITE_URL || 'https://kirka-ai.ru').replace(/\/+$/, '')
 const staticPages = [
   ...Object.entries(toolSeo).map(([slug, seo]) => ({ slug, ...seo })),
   {
+    slug: 'antiplagiat',
+    title: 'Антиплагиат: проверка работы перед сдачей — Kirka',
+    description: 'Бесплатная проверка текста на повторы, штампы и невидимые знаки, совпадения с источниками и поиск фраз в Википедии.',
+  },
+  {
     slug: 'privacy',
     title: 'Политика конфиденциальности — Kirka',
     description: 'Какие данные обрабатывает Kirka, зачем, как долго хранит и как вы можете ими управлять.',
