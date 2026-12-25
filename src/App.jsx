@@ -29,6 +29,7 @@ const loadPrivacyPage = () =>
 const loadShareDialog = () => import('./components/ShareDialog');
 
 const PhotoPage = lazy(loadPhotoPage);
+const AntiplagiatPage = lazy(() => import('./pages/AntiplagiatPage'));
 const PrivacyPage = lazy(loadPrivacyPage);
 const KodPage = lazy(loadKodPage);
 const FilePage = lazy(loadFilePage);
@@ -47,6 +48,7 @@ const PAGE_TITLES = {
   '/kod-page': toolSeo['kod-page'].title,
   '/file-page': toolSeo['file-page'].title,
   '/chisla-page': toolSeo['chisla-page'].title,
+  '/antiplagiat': 'Антиплагиат: проверка работы перед сдачей — Kirka',
   '/privacy': 'Политика конфиденциальности — Kirka',
 };
 
@@ -143,6 +145,7 @@ function App() {
       <Header />
       <Suspense fallback={null}>
         <Routes>
+          <Route path="antiplagiat" element={<AntiplagiatPage />} />
           <Route path="photo-page" element={<PhotoPage />} />
           <Route path="kod-page" element={<KodPage />} />
           <Route path="file-page" element={<FilePage />} />

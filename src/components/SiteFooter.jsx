@@ -91,6 +91,7 @@ export function SiteFooter() {
         </nav>
         <div className="site-footer-bottom">
           <span>© 2026 Kirka</span>
+          <span>Разработчик: Оганнисян Хачик</span>
           {TELEGRAM_NEWS_URL && (
             <a
               href={TELEGRAM_NEWS_URL}
