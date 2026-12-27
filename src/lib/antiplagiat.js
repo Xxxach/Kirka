@@ -146,7 +146,9 @@ export function findHidden(text) {
 
 export const stripHidden = (text) => text.replace(HIDDEN, '');
 
-// Бесплатный поиск дословных совпадений в русской Википедии: до 30 фраз из разных мест текста
+const WIKIS = [['wikipedia', 'Википедия'], ['wikisource', 'Викитека'], ['wikibooks', 'Викиучебник'], ['wikiversity', 'Викиверситет']];
+
+// Бесплатный поиск дословных совпадений в четырёх русских вики: до 30 фраз из разных мест текста
 export async function searchWikipedia(text, onStep) {
   const clean = stripHidden(text);
   const { titleEnd, bibStart } = layout(clean);
@@ -159,13 +161,22 @@ export async function searchWikipedia(text, onStep) {
   const step = Math.max(1, all.length / 30);
   const phrases = Array.from({ length: Math.min(30, all.length) }, (_, i) => all[Math.floor(i * step)]);
   const found = [];
+  const failed = new Set();
   for (const [index, phrase] of phrases.entries()) {
     onStep?.(index + 1, phrases.length);
     const query = new URLSearchParams({ action: 'query', list: 'search', format: 'json', origin: '*', srlimit: '1', srsearch: `"${phrase}"` });
-    const response = await fetch(`https://ru.wikipedia.org/w/api.php?${query}`);
-    if (!response.ok) throw new Error('wiki');
-    const [hit] = (await response.json()).query.search;
-    if (hit) found.push({ phrase, title: hit.title, url: `https://ru.wikipedia.org/?curid=${hit.pageid}` });
+    const answers = await Promise.allSettled(
+      WIKIS.map(async ([host, site]) => {
+        const response = await fetch(`https://ru.${host}.org/w/api.php?${query}`);
+        if (!response.ok) throw new Error(site);
+        const [hit] = (await response.json()).query.search;
+        return hit && { phrase, site, title: hit.title, url: `https://ru.${host}.org/?curid=${hit.pageid}` };
+      }),
+    );
+    answers.forEach((a, i) => { if (a.status === 'rejected') failed.add(WIKIS[i][1]); });
+    if (answers.every((a) => a.status === 'rejected')) throw new Error('wiki');
+    const hit = answers.find((a) => a.value)?.value;
+    if (hit) found.push(hit);
   }
-  return { checked: phrases.length, found };
+  return { checked: phrases.length, found, failed: [...failed] };
 }

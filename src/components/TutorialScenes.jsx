@@ -319,7 +319,7 @@ export function CheckRun() {
       </div>
       <div className="tut-in mt-2 flex gap-2" style={at(0.3)}>
         <span className={`flex-1 ${BTN}`} style={at(1.65)}>Проверить</span>
-        <span className={`flex-1 ${GHOST}`}>Найти в Википедии</span>
+        <span className={`flex-1 ${GHOST}`}>Найти в вики</span>
       </div>
       <Tap from={['88%', '108%']} to={['26%', '62%']} delay={0.6} />
     </Scene>
