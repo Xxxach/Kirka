@@ -13,9 +13,10 @@ const KEYWORDS = /министерств|университет|институт
 
 // Границы служебных частей: титульный лист, список литературы и приложения
 export function layout(text) {
-  const head = text.slice(0, 2500);
-  const city = /^[ \t]*(?:г\.[ \t]*)?[А-ЯЁ][а-яё-]+[ \t,–-]+20\d\d(?:[ \t]*г\.?)?[ \t]*$/m.exec(head);
-  const titleEnd = city && KEYWORDS.test(head.slice(0, city.index)) ? city.index + city[0].length : 0;
+  // Титульник кончается строкой с годом (город рядом или строкой выше), а до неё есть «университет», «кафедра» и т. п.
+  const head = text.slice(0, 4000);
+  const year = /^[ \t]*(?:(?:г\.[ \t]*)?[А-ЯЁ][А-ЯЁа-яё-]+[ \t,.–—-]*)?20\d\d(?:[ \t]*(?:г\.?|год))?[ \t]*$/m.exec(head);
+  const titleEnd = year && KEYWORDS.test(head.slice(0, year.index)) ? year.index + year[0].length : 0;
   const heading = [...text.matchAll(HEADING)].pop();
   const bibStart = heading ? heading.index : text.length;
   const appendix = /^[ \t]*приложени[ея][^\n]{0,40}$/im.exec(text.slice(bibStart));
@@ -126,8 +127,10 @@ export async function readText(file) {
   if (!name.endsWith('.docx')) throw new Error('Читаю только .docx, .pdf и .txt');
   const files = unzipSync(new Uint8Array(await file.arrayBuffer()), { filter: (f) => f.name === 'word/document.xml' });
   const xml = new DOMParser().parseFromString(strFromU8(files['word/document.xml']), 'application/xml');
+  // Переносы и табуляции внутри абзаца сохраняем, иначе «Москва» и «2026» слипаются
+  const piece = { 'w:t': (n) => n.textContent, 'w:br': () => '\n', 'w:cr': () => '\n', 'w:tab': () => ' ' };
   return [...xml.getElementsByTagName('w:p')]
-    .map((p) => [...p.getElementsByTagName('w:t')].map((t) => t.textContent).join(''))
+    .map((p) => [...p.getElementsByTagName('*')].map((n) => piece[n.tagName]?.(n) ?? '').join(''))
     .join('\n');
 }
 

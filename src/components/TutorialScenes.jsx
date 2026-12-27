@@ -295,7 +295,6 @@ export function ChislaTable() {
 /* ===================== Антиплагиат ===================== */
 
 const BTN = 'tut-press rounded-full bg-[#7A2432] py-2 text-center text-xs font-semibold text-white';
-const GHOST = 'rounded-full bg-slate-200/70 py-2 text-center text-xs font-semibold text-slate-600';
 
 export function CheckLoad() {
   return (
@@ -319,9 +318,8 @@ export function CheckRun() {
       </div>
       <div className="tut-in mt-2 flex gap-2" style={at(0.3)}>
         <span className={`flex-1 ${BTN}`} style={at(1.65)}>Проверить</span>
-        <span className={`flex-1 ${GHOST}`}>Найти в вики</span>
       </div>
-      <Tap from={['88%', '108%']} to={['26%', '62%']} delay={0.6} />
+      <Tap from={['88%', '108%']} to={['50%', '62%']} delay={0.6} />
     </Scene>
   );
 }

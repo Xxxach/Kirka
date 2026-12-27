@@ -34,11 +34,12 @@ export default function AntiplagiatPage() {
   const [other, setOther] = useState('');
   const [fileName, setFileName] = useState('');
   const [brief, setBrief] = useState(false);
+  const [wikiOn, setWikiOn] = useState(true);
   const [checked, setChecked] = useState(false);
   const [skipService, setSkipService] = useState(true);
   const [error, setError] = useState('');
   const [wiki, setWiki] = useState(null);
-  const found = wiki && !wiki.loading && wiki.found && wiki.text === text ? wiki.found : [];
+  const found = wikiOn && wiki && !wiki.loading && wiki.found && wiki.text === text ? wiki.found : [];
   const result = checked ? analyze(stripHidden(text), sources.map((s) => stripHidden(s.text)), { skipService, phrases: found.map((f) => f.phrase) }) : null;
   const refs = result && checkRefs(stripHidden(text));
   const list = (numbers) => numbers.map((n) => `[${n}]`).join(', ');
@@ -84,46 +85,67 @@ export default function AntiplagiatPage() {
   return (
     <main className="page-shell ym-hide-content ym-disable-keys text-mode flex flex-col gap-4 pb-4">
       <h1 className="text-2xl font-bold text-slate-800">Проверка работы перед сдачей</h1>
-      <p className="text-sm text-slate-500">
-        Бесплатно и без лимита. Ищет повторы, штампы, невидимые знаки и совпадения с твоими источниками прямо в браузере. Кнопка «Найти в вики» отправляет отдельные фразы в Википедию, Викитеку, Викиучебник и Викиверситет. Весь интернет не проверяется, и процент в вузе может быть другим.
-      </p>
+      <p className="text-sm text-slate-500">Бесплатно. Загрузи файл или вставь текст и нажми «Проверить».</p>
 
-      <label className="text-sm font-semibold text-slate-600">
-        Твоя работа (.docx, .pdf, .txt или вставь текст)
-        <FilePick onFiles={(files) => load(files, ([t]) => { setText(t || ''); setFileName(files[0].name); })} />
-      </label>
-      <textarea className={BOX} rows={10} value={text} aria-label="Текст работы" placeholder="Вставь текст сюда" onChange={(e) => { setText(e.target.value); setFileName(''); setChecked(false); }} />
+      <FilePick onFiles={(files) => load(files, ([t]) => { setText(t || ''); setFileName(files[0].name); })} />
+      <textarea className={BOX} rows={8} value={text} aria-label="Текст работы" placeholder="…или вставь текст сюда" onChange={(e) => { setText(e.target.value); setFileName(''); setChecked(false); }} />
 
-      <label className="text-sm font-semibold text-slate-600">
-        Источники, откуда брал материал (можно несколько файлов)
-        <FilePick multiple onFiles={(files) => load(files, (texts) => setSources(texts.map((t, i) => ({ name: files[i].name, text: t }))))} />
-      </label>
-
-      <label className="text-sm font-semibold text-slate-600">
-        Сравнить с другой работой, например одногруппника (по желанию)
-        <FilePick onFiles={(files) => load(files, ([t]) => setOther(t || ''))} />
-      </label>
-
-      <label className="flex items-center gap-2 text-sm text-slate-600">
-        <input type="checkbox" checked={skipService} onChange={(e) => setSkipService(e.target.checked)} />
-        Не считать титульник, список литературы, приложения и цитаты в кавычках
-      </label>
+      <details className="rounded-2xl border border-slate-300 px-4 py-3 text-sm text-slate-600">
+        <summary className="cursor-pointer font-semibold">Дополнительно: источники, вторая работа, настройки</summary>
+        <div className="mt-3 flex flex-col gap-4">
+          <label>
+            Источники, откуда брал материал
+            <FilePick multiple onFiles={(files) => load(files, (texts) => setSources(texts.map((t, i) => ({ name: files[i].name, text: t }))))} />
+          </label>
+          <label>
+            Сравнить с другой работой
+            <FilePick onFiles={(files) => load(files, ([t]) => setOther(t || ''))} />
+          </label>
+          <label className="flex items-center gap-2">
+            <input type="checkbox" checked={skipService} onChange={(e) => setSkipService(e.target.checked)} />
+            Не считать титульник, список литературы, приложения и цитаты
+          </label>
+          <label className="flex items-center gap-2">
+            <input type="checkbox" checked={wikiOn} onChange={(e) => setWikiOn(e.target.checked)} />
+            Искать фразы в вики
+          </label>
+        </div>
+      </details>
 
       {error && <p role="alert" className="text-sm text-rose-600">{error}</p>}
 
-      <div className="flex flex-wrap gap-2">
-        <button type="button" disabled={!text.trim()} className="rounded-full bg-[#7A2432] px-7 py-3 text-sm font-semibold text-white disabled:opacity-40" onClick={() => setChecked(true)}>
-          Проверить
-        </button>
-        <button type="button" disabled={!text.trim() || wiki?.loading} className="rounded-full border border-[#7A2432] px-7 py-3 text-sm font-semibold text-[#7A2432] disabled:opacity-40" onClick={checkWiki}>
-          {wiki?.loading ? `Ищу ${wiki.step || 1} из ${wiki.total || '…'}` : 'Найти в вики'}
-        </button>
-        <button type="button" disabled className="rounded-full border border-slate-300 px-7 py-3 text-sm font-semibold text-slate-500">
-          Поиск по интернету: платно, скоро
-        </button>
-      </div>
+      <button
+        type="button"
+        disabled={!text.trim() || wiki?.loading}
+        className="w-full rounded-full bg-[#7A2432] px-7 py-3 text-base font-semibold text-white disabled:opacity-40 sm:w-72 sm:self-center"
+        onClick={() => { setChecked(true); if (wikiOn) checkWiki(); }}
+      >
+        {wiki?.loading ? `Проверяю ${wiki.step || 1} из ${wiki.total || '…'}` : 'Проверить'}
+      </button>
+      <p className="text-center text-xs text-slate-500">
+        {wikiOn ? 'Отдельные фразы отправятся в вики-сайты для поиска, остальное считается в браузере.' : 'Всё считается в браузере.'} Весь интернет не проверяется.
+      </p>
 
-      {wiki && !wiki.loading && wiki.text === text && (
+      {result && (
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-300 pt-4">
+          <div className="inline-flex rounded-full bg-slate-200/65 p-1">
+            {[['Отчёт', false], ['Справка преподавателю', true]].map(([label, value]) => (
+              <button key={label} type="button" aria-pressed={brief === value} className={`rounded-full px-4 py-1.5 text-sm font-semibold ${brief === value ? 'bg-[#7A2432] text-white' : 'text-slate-500'}`} onClick={() => setBrief(value)}>
+                {label}
+              </button>
+            ))}
+          </div>
+          <button type="button" className="text-sm font-semibold text-[#7A2432] underline" onClick={() => window.print()}>Сохранить в PDF</button>
+        </div>
+      )}
+      {result && brief && (
+        <AntiSummary text={stripHidden(text)} fileName={fileName} sources={sources} result={result} wiki={wikiOn && wiki?.found && wiki.text === text ? wiki : null} skipService={skipService} />
+      )}
+
+      {result && !brief && (
+        <section id="report" aria-label="Отчёт" className="flex flex-col gap-3">
+          <h2 className="text-lg font-bold text-slate-800">Отчёт Kirka</h2>
+      {wikiOn && wiki && !wiki.loading && wiki.text === text && (
         <section aria-label="Вики" className="flex flex-col gap-1 text-sm text-slate-600">
           <p className="font-semibold text-slate-800">
             {wiki.error ? 'Вики-сайты не ответили, попробуй ещё раз' : wiki.checked ? `Найдено ${wiki.found.length} из ${wiki.checked} проверенных фраз${wiki.failed.length ? `. Не ответили: ${wiki.failed.join(', ')}` : ''}` : 'Нужны предложения хотя бы из 6 слов'}
@@ -133,26 +155,6 @@ export default function AntiplagiatPage() {
           ))}
         </section>
       )}
-
-      {result && (
-        <div className="flex flex-wrap gap-2">
-          {[['Подробный отчёт', false], ['Справка для преподавателя', true]].map(([label, value]) => (
-            <button key={label} type="button" aria-pressed={brief === value} className={`rounded-full border border-[#7A2432] px-5 py-2 text-sm font-semibold ${brief === value ? 'bg-[#7A2432] text-white' : 'text-[#7A2432]'}`} onClick={() => setBrief(value)}>
-              {label}
-            </button>
-          ))}
-        </div>
-      )}
-      {result && brief && (
-        <>
-          <AntiSummary text={stripHidden(text)} fileName={fileName} sources={sources} result={result} wiki={found.length || (wiki?.found && wiki.text === text) ? wiki : null} skipService={skipService} />
-          <button type="button" className="self-start rounded-full border border-slate-300 px-6 py-2 text-sm text-slate-700" onClick={() => window.print()}>Сохранить справку в PDF</button>
-        </>
-      )}
-
-      {result && !brief && (
-        <section id="report" aria-label="Отчёт" className="flex flex-col gap-3">
-          <h2 className="text-lg font-bold text-slate-800">Отчёт Kirka</h2>
           <p className="text-xs text-slate-500">Слов в подсчёте: {result.words}, исключено: {result.skipped}. Это не отчёт «Антиплагиат.ВУЗ».{found.length > 0 && ` Фрагменты из вики: ${found.length} из ${wiki.checked} проверенных фраз.`}</p>
           {pair && (
             <div className="rounded-2xl border border-slate-300 p-4 text-sm text-slate-600">
@@ -182,7 +184,6 @@ export default function AntiplagiatPage() {
             {result.parts.map((p, i) => (p.type ? <mark key={i} className={`${MARK[p.type]} text-inherit`}>{p.text}</mark> : p.text))}
           </div>
           <p className="text-xs text-slate-500">Розовым: совпадения с источниками. Жёлтым: повторы. Голубым: найдено в вики. Бледным: не считалось.</p>
-          <button type="button" className="self-start rounded-full border border-slate-300 px-6 py-2 text-sm text-slate-700" onClick={() => window.print()}>Сохранить отчёт в PDF</button>
         </section>
       )}
     </main>
