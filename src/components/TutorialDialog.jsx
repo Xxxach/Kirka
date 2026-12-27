@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
 import { DialogShell } from './DialogShell';
 import { useDialogClose } from './dialogClose';
-import { ChislaPortion, ChislaTable, ChislaTiles, ChislaTotal, TextFields, TextGenerate, TextPick } from './TutorialScenes';
+import { CheckLoad, CheckReport, CheckRun, ChislaPortion, ChislaTable, ChislaTiles, ChislaTotal, TextFields, TextGenerate, TextPick } from './TutorialScenes';
 import { STEP_MS, TUTORIALS } from '../data/tutorials';
 
 const SCENES = {
   text: [TextPick, TextFields, TextGenerate],
+  check: [CheckLoad, CheckRun, CheckReport],
   chisla: [ChislaTiles, ChislaPortion, ChislaTotal, ChislaTable],
 };
 

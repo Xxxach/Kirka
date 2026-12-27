@@ -291,3 +291,57 @@ export function ChislaTable() {
     </Scene>
   );
 }
+
+/* ===================== Антиплагиат ===================== */
+
+const BTN = 'tut-press rounded-full bg-[#7A2432] py-2 text-center text-xs font-semibold text-white';
+const GHOST = 'rounded-full bg-slate-200/70 py-2 text-center text-xs font-semibold text-slate-600';
+
+export function CheckLoad() {
+  return (
+    <Scene>
+      <div className={`tut-in ${CARD} p-3`} style={at(0)}>
+        <div className="text-[11px] text-slate-400">Твоя работа</div>
+        <div className={`mt-2 ${BTN}`} style={at(1.45)}>Выбрать файл</div>
+        <div className="tut-pop mt-2 rounded-xl border border-slate-200 px-3 py-2 text-sm font-medium text-slate-800" style={at(2)}>Курсовая.docx</div>
+      </div>
+      <div className={`tut-in mt-2 ${CARD} p-3 text-xs text-slate-400`} style={at(2.4)}>или вставь текст сюда</div>
+      <Tap from={['88%', '108%']} to={['50%', '25%']} delay={0.4} />
+    </Scene>
+  );
+}
+
+export function CheckRun() {
+  return (
+    <Scene>
+      <div className={`tut-in ${CARD} h-[120px] p-3 text-sm leading-7 text-slate-700`} style={at(0)}>
+        Кошки любят спать на окне. Кошки любят спать на окне.
+      </div>
+      <div className="tut-in mt-2 flex gap-2" style={at(0.3)}>
+        <span className={`flex-1 ${BTN}`} style={at(1.65)}>Проверить</span>
+        <span className={`flex-1 ${GHOST}`}>Найти в Википедии</span>
+      </div>
+      <Tap from={['88%', '108%']} to={['26%', '62%']} delay={0.6} />
+    </Scene>
+  );
+}
+
+export function CheckReport() {
+  return (
+    <Scene>
+      <div className="grid grid-cols-2 gap-2">
+        {[['Повторы', '40%'], ['Штампы', '1']].map(([label, value], i) => (
+          <div key={label} className={`tut-pop ${CARD} p-2.5`} style={at(0.2 + i * 0.3)}>
+            <div className="text-[11px] text-slate-500">{label}</div>
+            <div className="text-2xl font-bold text-slate-800">{value}</div>
+          </div>
+        ))}
+      </div>
+      <div className={`tut-in mt-2 h-[74px] ${CARD} p-3 text-xs leading-6 text-slate-700`} style={at(0.9)}>
+        Кошки любят спать на окне. <mark className="bg-amber-300/60 text-inherit">Кошки любят спать на окне.</mark>
+      </div>
+      <div className={`mt-2 ${BTN}`} style={at(2.85)}>Скачать отчёт</div>
+      <Tap from={['88%', '108%']} to={['50%', '75%']} delay={1.8} />
+    </Scene>
+  );
+}

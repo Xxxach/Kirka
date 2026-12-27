@@ -25,7 +25,7 @@ const tabClass = ({ isActive }) =>
   }`;
 
 function isTabActive(tab, pathname) {
-  if (tab.end) return tab.to === '/' ? isTextPathname(pathname) : pathname === tab.to;
+  if (tab.end) return tab.to === '/' ? isTextPathname(pathname) || pathname === '/' : pathname === tab.to;
   return pathname === tab.to || pathname.startsWith(`${tab.to}/`);
 }
 

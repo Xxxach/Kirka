@@ -14,11 +14,6 @@ const SITE = (process.env.SITE_URL || 'https://kirka-ai.ru').replace(/\/+$/, '')
 const staticPages = [
   ...Object.entries(toolSeo).map(([slug, seo]) => ({ slug, ...seo })),
   {
-    slug: 'antiplagiat',
-    title: 'Антиплагиат: проверка работы перед сдачей — Kirka',
-    description: 'Бесплатная проверка текста на повторы, штампы и невидимые знаки, совпадения с источниками и поиск фраз в Википедии.',
-  },
-  {
     slug: 'privacy',
     title: 'Политика конфиденциальности — Kirka',
     description: 'Какие данные обрабатывает Kirka, зачем, как долго хранит и как вы можете ими управлять.',
@@ -26,7 +21,7 @@ const staticPages = [
 ];
 
 const textPages = modeOptions
-  .filter((mode) => mode.slug)
+  .map((mode) => ({ ...mode, slug: mode.slug || 'generator' }))
   .map((mode) => ({
     slug: mode.slug,
     title: mode.title,
@@ -55,7 +50,7 @@ const navHtml = `<nav><p>${esc(
   ...modeGroups.map(
     (group) =>
       `<h2>${esc(group.label)}</h2><ul>${group.options
-        .map((option) => `<li><a href="${href(option.slug)}">${esc(option.label)}</a></li>`)
+        .map((option) => `<li><a href="${href(option.slug || 'generator')}">${esc(option.label)}</a></li>`)
         .join('')}</ul>`,
   ),
   `<h2>Другие моменты</h2><ul>${toolLinks
@@ -193,11 +188,11 @@ pages.forEach((page) => {
   writeFileSync(join(dir, 'index.html'), html);
 });
 
-const rootMode = modeOptions.find((mode) => !mode.slug);
-writeFileSync(
-  join(dist, 'index.html'),
-  withBody(source, { title: rootMode.title, description: rootMode.description, mode: rootMode }),
-);
+writeFileSync(join(dist, 'index.html'), withBody(source, {
+  slug: '',
+  title: 'Проверка на антиплагиат онлайн бесплатно — Kirka (Кирка)',
+  description: 'Бесплатная проверка работы перед сдачей: повторы, штампы, невидимые знаки, совпадения с твоими источниками и поиск фраз в Википедии. Без регистрации, с отчётом.',
+}));
 
 const today = new Date().toISOString().slice(0, 10);
 const urls = [

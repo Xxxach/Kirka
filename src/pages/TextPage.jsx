@@ -1,4 +1,3 @@
-import { TextSwitch } from '../components/TextSwitch';
 import { AdSlot } from '../components/AdSlot';
 import { getApiBase, friendlyError, fetchAi, softClean } from '../api';
 import { trackGoal } from '../analytics';
@@ -433,8 +432,7 @@ export function TextPage() {
     'w-full min-w-0 px-4 py-3 h-28 border border-slate-300 rounded-2xl shadow-sm bg-white resize-none';
 
   return (
-    <div className="page-shell flex flex-col py-1 gap-6">
-      <TextSwitch />
+    <div className="page-shell text-mode flex flex-col py-1 gap-6">
       <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-x-9 gap-y-3">
         <div className="flex flex-col gap-1 py-3">
           <p className={labelClass}>Что генерируем</p>

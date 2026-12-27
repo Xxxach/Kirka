@@ -1290,3 +1290,16 @@ html.dark-theme .tut-scene { --tut-accent: #2563eb; }
   .tut-pick { animation: none; background-color: var(--tut-accent); color: #ffffff; }
   .tut-ring { animation: none; border-color: var(--tut-accent); box-shadow: 0 0 0 2px var(--tut-accent); }
 }
+
+/* Переключатель «Генерация | Антиплагиат»: плашка переезжает, содержимое мягко появляется */
+.mode-pill-right { transform: translateX(100%); animation: mode-right 0.4s cubic-bezier(0.3, 1.3, 0.5, 1) backwards; }
+.mode-pill-left { animation: mode-left 0.4s cubic-bezier(0.3, 1.3, 0.5, 1) backwards; }
+.text-mode > :not(nav) { animation: mode-in 0.35s ease-out backwards; }
+@keyframes mode-right { from { transform: translateX(0); } }
+@keyframes mode-left { from { transform: translateX(100%); } }
+@keyframes mode-in { from { opacity: 0; transform: translateY(8px); } }
+@media (prefers-reduced-motion: reduce) {
+  .mode-pill, .text-mode > :not(nav) { animation: none; }
+}
+
+html.dark-theme [class~="bg-slate-200/40"] { background-color: #161616 !important; }

@@ -3,6 +3,7 @@ import { isTextPathname, normalizePath } from './textModes';
 // Для каких страниц есть туториал: все Текст-моменты и Числа-моменты (остальным понятно без него)
 export function tutorialForPath(pathname) {
   if (normalizePath(pathname) === '/chisla-page') return 'chisla';
+  if (normalizePath(pathname) === '/') return 'check';
   if (isTextPathname(pathname)) return 'text';
   return null;
 }
@@ -15,6 +16,14 @@ export const TUTORIALS = {
       { caption: 'Выбери, что нужно написать', hint: 'Резюме, письмо, поздравление, пост и другое' },
       { caption: 'Заполни пару полей', hint: 'Всё на выбор, печатать много не надо' },
       { caption: 'Нажми «Генерировать»', hint: 'Не подошло? Жми «Короче», «Проще» или «Ещё вариант»' },
+    ],
+  },
+  check: {
+    title: 'Как проверить работу',
+    steps: [
+      { caption: 'Загрузи файл или вставь текст', hint: 'Подойдут .docx и .txt. Источники можно добавить по желанию' },
+      { caption: 'Нажми «Проверить»', hint: 'Всё считается в браузере. Википедия проверяется отдельной кнопкой' },
+      { caption: 'Смотри отчёт', hint: 'Повторы и совпадения подсвечены, отчёт можно скачать' },
     ],
   },
   chisla: {

@@ -1,10 +1,10 @@
+import { TextSwitch } from './components/TextSwitch';
 import { Suspense, lazy, useEffect } from 'react';
 import {
   BrowserRouter,
   Routes,
   Route,
-  useLocation,
-} from 'react-router-dom';
+  useLocation, Navigate } from 'react-router-dom';
 import { TextPage } from './pages/TextPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { Header } from './components/Header';
@@ -29,7 +29,8 @@ const loadPrivacyPage = () =>
 const loadShareDialog = () => import('./components/ShareDialog');
 
 const PhotoPage = lazy(loadPhotoPage);
-const AntiplagiatPage = lazy(() => import('./pages/AntiplagiatPage'));
+const loadAntiplagiatPage = () => import('./pages/AntiplagiatPage');
+const AntiplagiatPage = lazy(loadAntiplagiatPage);
 const PrivacyPage = lazy(loadPrivacyPage);
 const KodPage = lazy(loadKodPage);
 const FilePage = lazy(loadFilePage);
@@ -39,16 +40,13 @@ const ChislaPage = lazy(loadChislaPage);
 const ROUTER_BASENAME = import.meta.env.BASE_URL.replace(/\/+$/, '') || '/';
 
 // Заголовок вкладки для каждой страницы (в Метрике тоже будут понятные названия).
-const DEFAULT_TITLE =
-  'Kirka (Кирка) — ИИ без промптов: Текст-моменты, Код-моменты, Фото-моменты, Файл-моменты, Числа-моменты';
 const PAGE_TITLES = {
   ...Object.fromEntries(modeOptions.map((mode) => [modePath(mode.value), mode.title])),
-  '/': DEFAULT_TITLE,
   '/photo-page': toolSeo['photo-page'].title,
   '/kod-page': toolSeo['kod-page'].title,
   '/file-page': toolSeo['file-page'].title,
   '/chisla-page': toolSeo['chisla-page'].title,
-  '/antiplagiat': 'Антиплагиат: проверка работы перед сдачей — Kirka',
+  '/': 'Проверка на антиплагиат онлайн бесплатно — Kirka (Кирка)',
   '/privacy': 'Политика конфиденциальности — Kirka',
 };
 
@@ -94,6 +92,7 @@ function App() {
     const cancelIdle = window.cancelIdleCallback || clearTimeout;
 
     const id = idle(() => {
+      loadAntiplagiatPage();
       loadPhotoPage();
       loadKodPage();
       loadFilePage();
@@ -143,9 +142,11 @@ function App() {
     <BrowserRouter basename={ROUTER_BASENAME}>
       <RouteTracker />
       <Header />
+      <TextSwitch />
       <Suspense fallback={null}>
         <Routes>
-          <Route path="antiplagiat" element={<AntiplagiatPage />} />
+          <Route index element={<AntiplagiatPage />} />
+          <Route path="antiplagiat" element={<Navigate to="/" replace />} />
           <Route path="photo-page" element={<PhotoPage />} />
           <Route path="kod-page" element={<KodPage />} />
           <Route path="file-page" element={<FilePage />} />

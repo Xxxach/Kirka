@@ -266,7 +266,7 @@ export function SectionsPopover({ tabs, className = '' }) {
                       onClick={closePanel}
                       className={({ isActive }) =>
                         `rounded-2xl px-4 py-3 text-sm font-medium transition-colors ${
-                          (to === '/' ? isTextPathname(pathname) : isActive)
+                          (to === '/' ? isTextPathname(pathname) || pathname === '/' : isActive)
                             ? 'bg-white/90 text-[#7A2432] shadow-[0_2px_10px_-2px_rgba(122,36,50,0.25)]'
                             : 'text-slate-600 hover:bg-white/55 hover:text-slate-900'
                         }`

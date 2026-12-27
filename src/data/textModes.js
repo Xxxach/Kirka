@@ -203,7 +203,7 @@ export const modeByValue = Object.fromEntries(modeOptions.map((mode) => [mode.va
 
 export const modePath = (value) => {
   const slug = modeByValue[value]?.slug;
-  return slug ? `/${slug}` : '/';
+  return slug ? `/${slug}` : '/generator';
 };
 
 export const modeByPath = Object.fromEntries(modeOptions.map((mode) => [modePath(mode.value), mode]));
