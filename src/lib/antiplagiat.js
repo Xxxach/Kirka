@@ -8,21 +8,72 @@ const tokens = (text) =>
 const gram = (list, i) => list.slice(i, i + N).map((t) => t.w).join(' ');
 const percent = (part, all) => (all ? Math.round((part / all) * 100) : 0);
 
-export function analyze(text, sources = []) {
+const HEADING = /^[ \t]*(?:список[ \t]+(?:использованн\S+[ \t]+)?(?:литератур|источник)[^\n]{0,60}|библиографическ\S+[ \t]+список|литература)[ \t]*$/gim;
+const KEYWORDS = /министерств|университет|институт|академи|колледж|кафедр|факультет/i;
+
+// Границы служебных частей: титульный лист, список литературы и приложения
+export function layout(text) {
+  const head = text.slice(0, 2500);
+  const city = /^[ \t]*(?:г\.[ \t]*)?[А-ЯЁ][а-яё-]+[ \t,–-]+20\d\d(?:[ \t]*г\.?)?[ \t]*$/m.exec(head);
+  const titleEnd = city && KEYWORDS.test(head.slice(0, city.index)) ? city.index + city[0].length : 0;
+  const heading = [...text.matchAll(HEADING)].pop();
+  const bibStart = heading ? heading.index : text.length;
+  const appendix = /^[ \t]*приложени[ея][^\n]{0,40}$/im.exec(text.slice(bibStart));
+  const bibEnd = appendix ? bibStart + appendix.index : text.length;
+  return { titleEnd, bibStart, bibEnd, bibBody: heading ? heading.index + heading[0].length : null };
+}
+
+export function checkRefs(text) {
+  const { titleEnd, bibStart, bibEnd, bibBody } = layout(text);
+  if (bibBody === null) return { found: false };
+  const entries = text.slice(bibBody, bibEnd).split('\n').map((l) => l.trim()).filter((l) => l.length >= 15);
+  const numbers = entries.map((line, i) => Number(/^\[?(\d{1,3})[\].)]/.exec(line)?.[1]) || i + 1);
+  const cited = new Set();
+  const body = text.slice(titleEnd, bibStart);
+  for (const match of body.matchAll(/\[(\d{1,3}(?:\s*[-–,;]\s*\d{1,3})*)(?:\s*[,;]?\s*[сСcp]\.[^\]]*)?\]/g)) {
+    for (const piece of match[1].split(/[,;]/)) {
+      const [from, to = from] = piece.split(/[-–]/).map(Number);
+      for (let n = from; n <= to && n - from < 100; n += 1) cited.add(n);
+    }
+  }
+  return {
+    found: true,
+    total: entries.length,
+    cited: cited.size,
+    missing: [...cited].filter((n) => !numbers.includes(n)).sort((x, y) => x - y),
+    unused: numbers.filter((n) => !cited.has(n)),
+  };
+}
+
+export function analyze(text, sources = [], { skipService = true, phrases = [] } = {}) {
   const words = tokens(text);
+  const skip = [];
+  if (skipService) {
+    const { titleEnd, bibStart, bibEnd } = layout(text);
+    skip.push([0, titleEnd], [bibStart, bibEnd]);
+    for (const m of text.matchAll(/«[^«»]{15,600}»|“[^“”]{15,600}”|"[^"\n]{15,600}"/g)) skip.push([m.index, m.index + m[0].length]);
+  }
+  const marks = words.map((w) => (skip.some(([from, to]) => w.from >= from && w.to <= to) ? 'skip' : null));
+  const counted = marks.filter((m) => m !== 'skip').length;
+
   const known = new Set();
   sources.forEach((source) => {
     const list = tokens(source);
     for (let i = 0; i + N <= list.length; i += 1) known.add(gram(list, i));
   });
-
-  const marks = words.map(() => null);
   const seen = new Set();
   for (let i = 0; i + N <= words.length; i += 1) {
+    if (marks.slice(i, i + N).includes('skip')) continue;
     const key = gram(words, i);
     const type = known.has(key) ? 'source' : seen.has(key) ? 'repeat' : null;
     if (type) for (let j = i; j < i + N; j += 1) if (marks[j] !== 'source') marks[j] = type;
     seen.add(key);
+  }
+  for (const phrase of phrases) {
+    const wanted = tokens(phrase).map((t) => t.w);
+    for (let i = 0; i + wanted.length <= words.length; i += 1) {
+      if (wanted.every((w, j) => words[i + j].w === w)) wanted.forEach((_, j) => { if (!marks[i + j]) marks[i + j] = 'wiki'; });
+    }
   }
 
   // Куски текста для подсветки: соседние слова одного типа склеиваются
@@ -39,24 +90,40 @@ export function analyze(text, sources = []) {
   }
   parts.push({ text: text.slice(done) });
 
-  const plain = ` ${words.map((t) => t.w).join(' ')} `;
+  const plain = ` ${words.filter((_, i) => marks[i] !== 'skip').map((t) => t.w).join(' ')} `;
   const cliches = CLICHES.map((phrase) => ({ phrase, count: plain.split(` ${phrase} `).length - 1 })).filter((c) => c.count);
 
   return {
-    words: words.length,
-    matched: percent(marks.filter((m) => m === 'source').length, words.length),
-    repeated: percent(marks.filter((m) => m === 'repeat').length, words.length),
+    words: counted,
+    skipped: words.length - counted,
+    matched: percent(marks.filter((m) => m === 'source').length, counted),
+    repeated: percent(marks.filter((m) => m === 'repeat').length, counted),
     cliches,
     compared: sources.length,
     parts,
   };
 }
 
+async function readPdf(file) {
+  const pdfjs = await import('pdfjs-dist');
+  pdfjs.GlobalWorkerOptions.workerSrc = (await import('pdfjs-dist/build/pdf.worker.min.mjs?url')).default;
+  const doc = await pdfjs.getDocument({ data: await file.arrayBuffer() }).promise;
+  const pages = [];
+  for (let n = 1; n <= doc.numPages; n += 1) {
+    const { items } = await (await doc.getPage(n)).getTextContent();
+    pages.push(items.map((item) => item.str + (item.hasEOL ? '\n' : '')).join(''));
+  }
+  const text = pages.join('\n');
+  if (!text.trim()) throw new Error('В PDF нет текста: похоже, это скан');
+  return text;
+}
+
 export async function readText(file) {
   const name = file.name.toLowerCase();
   if (file.size > 10 * 1024 * 1024) throw new Error('Файл больше 10 МБ');
   if (name.endsWith('.txt') || name.endsWith('.md')) return file.text();
-  if (!name.endsWith('.docx')) throw new Error('Пока читаю только .docx и .txt');
+  if (name.endsWith('.pdf')) return readPdf(file);
+  if (!name.endsWith('.docx')) throw new Error('Читаю только .docx, .pdf и .txt');
   const files = unzipSync(new Uint8Array(await file.arrayBuffer()), { filter: (f) => f.name === 'word/document.xml' });
   const xml = new DOMParser().parseFromString(strFromU8(files['word/document.xml']), 'application/xml');
   return [...xml.getElementsByTagName('w:p')]
@@ -79,17 +146,21 @@ export function findHidden(text) {
 
 export const stripHidden = (text) => text.replace(HIDDEN, '');
 
-// Бесплатный поиск дословных совпадений в русской Википедии: до 12 фраз из разных мест текста
-export async function searchWikipedia(text) {
-  const all = stripHidden(text)
+// Бесплатный поиск дословных совпадений в русской Википедии: до 30 фраз из разных мест текста
+export async function searchWikipedia(text, onStep) {
+  const clean = stripHidden(text);
+  const { titleEnd, bibStart } = layout(clean);
+  const all = clean
+    .slice(titleEnd, bibStart)
     .split(/[.!?\n]+/)
     .map((s) => s.match(/[\p{L}\p{N}-]+/gu) || [])
     .filter((w) => w.length >= 6)
     .map((w) => w.slice(0, 8).join(' '));
-  const step = Math.max(1, all.length / 12);
-  const phrases = Array.from({ length: Math.min(12, all.length) }, (_, i) => all[Math.floor(i * step)]);
+  const step = Math.max(1, all.length / 30);
+  const phrases = Array.from({ length: Math.min(30, all.length) }, (_, i) => all[Math.floor(i * step)]);
   const found = [];
-  for (const phrase of phrases) {
+  for (const [index, phrase] of phrases.entries()) {
+    onStep?.(index + 1, phrases.length);
     const query = new URLSearchParams({ action: 'query', list: 'search', format: 'json', origin: '*', srlimit: '1', srsearch: `"${phrase}"` });
     const response = await fetch(`https://ru.wikipedia.org/w/api.php?${query}`);
     if (!response.ok) throw new Error('wiki');

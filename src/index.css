@@ -1303,3 +1303,16 @@ html.dark-theme .tut-scene { --tut-accent: #2563eb; }
 }
 
 html.dark-theme [class~="bg-slate-200/40"] { background-color: #161616 !important; }
+
+/* Печать отчёта антиплагиата: на листе только сам отчёт, светлый и целиком */
+@media print {
+  body:has(#report) * { visibility: hidden; }
+  body:has(#report), html:has(#report) body { background: #fff !important; }
+  body:has(#report) #report, body:has(#report) #report * { visibility: visible; color: #111 !important; background-color: transparent; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  #report { position: absolute; inset: 0 0 auto; padding: 0 16px; }
+  #report > div { max-height: none !important; overflow: visible !important; }
+  #report mark.bg-rose-300\/60 { background-color: #fbc4cc !important; }
+  #report mark.bg-amber-300\/60 { background-color: #fde28a !important; }
+  #report mark.bg-sky-300\/60 { background-color: #bae6fd !important; }
+  #report button { display: none; }
+}
