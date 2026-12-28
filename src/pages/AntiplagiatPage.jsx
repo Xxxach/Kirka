@@ -8,7 +8,7 @@ const MARK = { source: 'bg-rose-300/60', repeat: 'bg-amber-300/60', wiki: 'bg-sk
 function FilePick({ multiple, onFiles }) {
   const [names, setNames] = useState('');
   return (
-    <span className="mt-2 flex flex-wrap items-center gap-3">
+    <label className="mt-2 flex flex-wrap items-center gap-3">
       <input
         type="file"
         multiple={multiple}
@@ -24,7 +24,7 @@ function FilePick({ multiple, onFiles }) {
         {multiple ? 'Выбрать файлы' : 'Выбрать файл'}
       </span>
       <span className="text-sm font-normal text-slate-500">{names || 'пока не выбрано'}</span>
-    </span>
+    </label>
   );
 }
 
@@ -93,14 +93,14 @@ export default function AntiplagiatPage() {
       <details className="rounded-2xl border border-slate-300 px-4 py-3 text-sm text-slate-600">
         <summary className="cursor-pointer font-semibold">Дополнительно: источники, вторая работа, настройки</summary>
         <div className="mt-3 flex flex-col gap-4">
-          <label>
+          <div>
             Источники, откуда брал материал
             <FilePick multiple onFiles={(files) => load(files, (texts) => setSources(texts.map((t, i) => ({ name: files[i].name, text: t }))))} />
-          </label>
-          <label>
+          </div>
+          <div>
             Сравнить с другой работой
             <FilePick onFiles={(files) => load(files, ([t]) => setOther(t || ''))} />
-          </label>
+          </div>
           <label className="flex items-center gap-2">
             <input type="checkbox" checked={skipService} onChange={(e) => setSkipService(e.target.checked)} />
             Не считать титульник, список литературы, приложения и цитаты
