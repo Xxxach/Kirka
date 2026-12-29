@@ -149,9 +149,9 @@ export function findHidden(text) {
 
 export const stripHidden = (text) => text.replace(HIDDEN, '');
 
-const WIKIS = [['wikipedia', 'Википедия'], ['wikisource', 'Викитека'], ['wikibooks', 'Викиучебник'], ['wikiversity', 'Викиверситет']];
+const WIKIS = [['wikipedia', 'Википедия'], ['wikisource', 'Викитека'], ['wikibooks', 'Викиучебник'], ['wikiversity', 'Викиверситет'], ['wikiquote', 'Викицитатник'], ['wikinews', 'Викиновости']];
 
-// Бесплатный поиск дословных совпадений в четырёх русских вики: до 30 фраз из разных мест текста
+// Бесплатный поиск дословных совпадений в шести русских вики: до 30 фраз из разных мест текста
 export async function searchWikipedia(text, onStep) {
   const clean = stripHidden(text);
   const { titleEnd, bibStart } = layout(clean);

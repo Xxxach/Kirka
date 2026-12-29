@@ -107,7 +107,7 @@ export default function AntiplagiatPage() {
           </label>
           <label className="flex items-center gap-2">
             <input type="checkbox" checked={wikiOn} onChange={(e) => setWikiOn(e.target.checked)} />
-            Искать фразы в вики
+            Бесплатный поиск по открытым сайтам
           </label>
         </div>
       </details>
@@ -123,7 +123,7 @@ export default function AntiplagiatPage() {
         {wiki?.loading ? `Проверяю ${wiki.step || 1} из ${wiki.total || '…'}` : 'Проверить'}
       </button>
       <p className="text-center text-xs text-slate-500">
-        {wikiOn ? 'Отдельные фразы отправятся в вики-сайты для поиска, остальное считается в браузере.' : 'Всё считается в браузере.'} Весь интернет не проверяется.
+        {wikiOn ? 'Для бесплатного поиска отдельные фразы отправятся в Википедию и другие вики-сайты.' : 'Всё считается в браузере.'} Весь интернет не проверяется.
       </p>
 
       {result && (
@@ -148,14 +148,14 @@ export default function AntiplagiatPage() {
       {wikiOn && wiki && !wiki.loading && wiki.text === text && (
         <section aria-label="Вики" className="flex flex-col gap-1 text-sm text-slate-600">
           <p className="font-semibold text-slate-800">
-            {wiki.error ? 'Вики-сайты не ответили, попробуй ещё раз' : wiki.checked ? `Найдено ${wiki.found.length} из ${wiki.checked} проверенных фраз${wiki.failed.length ? `. Не ответили: ${wiki.failed.join(', ')}` : ''}` : 'Нужны предложения хотя бы из 6 слов'}
+            {wiki.error ? 'Бесплатный поиск не ответил, попробуй ещё раз' : wiki.checked ? `Бесплатный поиск: найдено ${wiki.found.length} из ${wiki.checked} проверенных фраз${wiki.failed.length ? `. Не ответили: ${wiki.failed.join(', ')}` : ''}` : 'Нужны предложения хотя бы из 6 слов'}
           </p>
           {wiki.found?.map((f) => (
             <p key={f.phrase}>«{f.phrase}» — {f.site}, <a className="underline" href={f.url} target="_blank" rel="noopener noreferrer">{f.title}</a></p>
           ))}
         </section>
       )}
-          <p className="text-xs text-slate-500">Слов в подсчёте: {result.words}, исключено: {result.skipped}. Это не отчёт «Антиплагиат.ВУЗ».{found.length > 0 && ` Фрагменты из вики: ${found.length} из ${wiki.checked} проверенных фраз.`}</p>
+          <p className="text-xs text-slate-500">Слов в подсчёте: {result.words}, исключено: {result.skipped}. Это не отчёт «Антиплагиат.ВУЗ».{found.length > 0 && ` Найдено бесплатным поиском: ${found.length} из ${wiki.checked} проверенных фраз.`}</p>
           {pair && (
             <div className="rounded-2xl border border-slate-300 p-4 text-sm text-slate-600">
               <p className="font-semibold text-slate-800">Общее с другой работой: {pair.matched}%</p>
@@ -183,7 +183,7 @@ export default function AntiplagiatPage() {
           <div className={`${BOX} max-h-96 overflow-y-auto whitespace-pre-wrap leading-7`}>
             {result.parts.map((p, i) => (p.type ? <mark key={i} className={`${MARK[p.type]} text-inherit`}>{p.text}</mark> : p.text))}
           </div>
-          <p className="text-xs text-slate-500">Розовым: совпадения с источниками. Жёлтым: повторы. Голубым: найдено в вики. Бледным: не считалось.</p>
+          <p className="text-xs text-slate-500">Розовым: совпадения с источниками. Жёлтым: повторы. Голубым: найдено бесплатным поиском. Бледным: не считалось.</p>
         </section>
       )}
     </main>

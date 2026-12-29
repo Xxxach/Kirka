@@ -10,7 +10,7 @@ export function AntiSummary({ text, fileName, sources, result, wiki, skipService
   const repeated = share(count(result.parts, 'repeat'));
   const skipped = share(result.skipped);
   const bars = [
-    ['Найдено в источниках и вики', borrowed, '#e11d48'],
+    ['Найдено в источниках и поиском', borrowed, '#e11d48'],
     ['Повторы внутри работы', repeated, '#f59e0b'],
     ['Не учитывалось (служебные части и цитаты)', skipped, '#94a3b8'],
     ['Совпадений не найдено', Math.max(0, 100 - borrowed - repeated - skipped), '#0d9488'],
@@ -23,7 +23,7 @@ export function AntiSummary({ text, fileName, sources, result, wiki, skipService
     ['Документ', fileName || 'вставленный текст'],
     ['Дата проверки', new Date().toLocaleString('ru-RU')],
     ['Объём', `${total} слов, ${text.length} знаков`],
-    ['Что проверено', `повторы, штампы, скрытые знаки; файлов-источников: ${sources.length}; вики: ${wiki?.found ? `${wiki.checked} фраз` : 'не проверялись'}`],
+    ['Что проверено', `повторы, штампы, скрытые знаки; файлов-источников: ${sources.length}; бесплатный поиск: ${wiki?.found ? `${wiki.checked} фраз по вики-сайтам` : 'не проводился'}`],
   ];
 
   return (
